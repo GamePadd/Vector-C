@@ -20,20 +20,35 @@ int main(void) {
 	if (vec == NULL) { return -1; }
 
 	test_t st = { 25, 'A' };
+	test_t st_to_set = { 512, 'C' };
 
 	for (size_t i = 0; i < 50; i++) {
 		vec_push(vec, &st);
 		vec_print_status();
 	}
+
 	vec_print(vec);
 
+	//pop test 
 	test_t xd;
 	vec_pop(vec, &xd);
-	printf("popped item: %d, %c\n", xd.num, xd.ch);
+	printf("popped item: %d, %c\n\n", xd.num, xd.ch);
 	vec_print(vec);
 	vec_print_status();
+
+	//get test
 	vec_get(vec, 4, &xd);
-	printf("get index item: %d, %c\n", xd.num, xd.ch);
+	printf("get index item: %d, %c\n\n", xd.num, xd.ch);
+
+	//set test
+
+	vec_get(vec, 6, &xd);
+	printf("get 6 item before set: %d, %c\n", xd.num, xd.ch);
+
+	vec_set(vec, 6, &st_to_set);
+
+	vec_get(vec, 6, &xd);
+	printf("get 6 item after set: %d, %c\n", xd.num, xd.ch);
 
 	vec_destroy(vec);
 	vec_print_status();

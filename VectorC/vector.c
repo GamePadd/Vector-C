@@ -94,11 +94,14 @@ vector_status vec_get(vector_t* vec, int index, void* out) {
 	return VEC_OK;
 }
 
-vector_status vec_set(vector_t* vec, void *index) {
-	if (vec == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+vector_status vec_set(vector_t* vec, int index, void* data) {
+	if (vec == NULL || vec->data == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+	if (index < 0 || index > vec->size - 1) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 
-	global_status = VEC_OK;
-	return VEC_OK; //Заглушка
+	memcpy((char*)vec->data + (index * vec->element_size), data, vec->element_size);
+
+	global_status = VEC_SET_OK;
+	return VEC_SET_OK;
 }
 
 vector_status vec_print(vector_t* vec) {
@@ -134,6 +137,9 @@ void vec_print_status(void) {
 		break;
 	case(VEC_PUSH_OK):
 		printf("[Vector Status]: VEC_PUSH_OK\n");
+		break;
+	case(VEC_SET_OK):
+		printf("[Vector Status]: VEC_SET_OK\n");
 		break;
 	default:
 		printf("[Vector Status]: VEC_UNKNOWN\n");

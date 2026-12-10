@@ -13,7 +13,8 @@ typedef enum {
 	VEC_FREE_OK = 4,
 	VEC_BAD_REALLOC = 5,
 	VEC_PUSH_ERROR = 6,
-	VEC_PUSH_OK = 7
+	VEC_PUSH_OK = 7,
+	VEC_SET_OK = 8
 } vector_status;
 
 extern vector_status global_status;
@@ -27,7 +28,7 @@ vector_status vec_push(vector_t *vec, void *value);
 vector_status vec_pop(vector_t *vec, void *out);
 
 vector_status vec_get(vector_t *vec, int index, void *out);
-vector_status vec_set(vector_t *vec, void *index);
+vector_status vec_set(vector_t *vec, int index, void *data);
 
 vector_status vec_print(vector_t* vec);
 
