@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 
+vector_status global_status = VEC_OK;
+
 typedef struct vector_t {
 	void* data;
 	size_t size; //Current elements count
@@ -12,140 +14,128 @@ typedef struct vector_t {
 	size_t element_size; //Size of 1 element
 } vector_t;
 
-vector_t* vec_create(size_t initial_capacity, size_t element_size) {
-	if (element_size == 0) { return NULL; }
-
-	if (initial_capacity == 0) { 
-		DEBUG_PRINT("[Vector Warning]: Init capacity is 0: set to 5.\n");
-		initial_capacity = 5; 
-	}
+vector_status vec_create(size_t initial_capacity, size_t element_size, vector_t** vector_out) {
+	if (element_size == 0) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+	if (initial_capacity == 0) { initial_capacity = 5; }
 	
 	vector_t *vec = malloc(sizeof(*vec));
-	if (vec == NULL) {
-		DEBUG_PRINT("[Vector Error]: Bad struct alloc. Returing\n");
-		return NULL; 
-	} 
 
-	if (initial_capacity > SIZE_MAX / element_size) {
-		DEBUG_PRINT("[Vector Error]: Init capacity operation is > SIZE_MAX. Returning\n");
-		free(vec);
-		return NULL;
-	}
+	if (vec == NULL) { global_status = VEC_BAD_ALLOC; return VEC_BAD_ALLOC; }
+	if (initial_capacity > SIZE_MAX / element_size) { free(vec); global_status = VEC_MATH_OVERFLOW; return VEC_MATH_OVERFLOW; }
 	
 	vec->data = malloc(element_size * initial_capacity);
-	if(vec->data == NULL) {
-		DEBUG_PRINT("[Vector Error]: Bad data alloc. Returing\n");
-		free(vec);
-		return NULL;
-	}
+	if(vec->data == NULL) { free(vec); global_status = VEC_BAD_ALLOC; return VEC_BAD_ALLOC; }
 	
 	vec->size = 0;
 	vec->capacity = initial_capacity;
 	vec->element_size = element_size;
-	
-	DEBUG_PRINT("[Vector]: Vector %p successfully created!\n", (void*)vec);
-	return vec;
+
+	*vector_out = vec;
+
+	global_status = VEC_OK;
+	return VEC_OK;
 }
 
-void vec_destroy(vector_t* vec) {
-	if (vec == NULL) {
-		DEBUG_PRINT("[Vector Warning]: Can't destroy, vector is NULL\n");
-		return; 
-	}
-	
-	if (vec->data != NULL) { 
-		free(vec->data); 
-	}
-	
+vector_status vec_destroy(vector_t* vec) {
+	if (vec == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+	if (vec->data != NULL) { free(vec->data); }
 	free(vec);
-	DEBUG_PRINT("[Vector]: Vector free successful\n");
+
+	global_status = VEC_FREE_OK;
+	return VEC_FREE_OK;
 }
 
-static int vec_capacity_mul(vector_t* vec, size_t multiplier) {
-	if (vec == NULL || vec->data == NULL) {
-		DEBUG_PRINT("[Vector Error]: can't change vector capacity, vec is null\n");
-		return -1;
-	}
+static vector_status vec_capacity_mul(vector_t* vec, size_t multiplier) {
+	if (vec == NULL || vec->data == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+	if (multiplier == 0) { multiplier = 2; }
+	if (vec->capacity == 0) { vec->capacity = 1; }
 
-	if (multiplier == 0) {
-		multiplier = 2;
-		DEBUG_PRINT("[Vector Warning]: Realloc multiplier is 0: set to 2.\n");
-	}
-
-	if (vec->capacity == 0) {
-		vec->capacity = 1;
-	}
-
-	if (multiplier > SIZE_MAX / vec->capacity) {
-		DEBUG_PRINT("[Vector Error]: Realloc capacity operation is > SIZE_MAX. Returning\n");
-		return -1;
-	}
+	if (multiplier > SIZE_MAX / vec->capacity) { global_status = VEC_MATH_OVERFLOW; return VEC_MATH_OVERFLOW; }
 
 	size_t new_capacity = vec->capacity * multiplier;
 
-	if (new_capacity > SIZE_MAX / vec->element_size) { return -1; }
+	if (new_capacity > SIZE_MAX / vec->element_size) { global_status = VEC_MATH_OVERFLOW; return VEC_MATH_OVERFLOW; }
 
 	void *vec_temp_realloc = realloc((void*)vec->data, new_capacity * vec->element_size);
-	if (vec_temp_realloc == NULL) {
-		DEBUG_PRINT("[Vector Error]: Realloc bad alloc\n");
-		return -1;
-	}
+	if (vec_temp_realloc == NULL) { global_status = VEC_BAD_REALLOC; return VEC_BAD_REALLOC; }
 
 	vec->data = vec_temp_realloc;
 	vec->capacity = new_capacity;
 
-	DEBUG_PRINT("[Vector]: %p Realloc sucessful, new capacity is %zu\n", (void*)vec, new_capacity);
-	return 0;
+	global_status = VEC_OK;
+	return VEC_OK;
 }
 
-int vec_push(vector_t *vec, void *value) {
-	if (vec == NULL || vec->data == NULL) { return -1; }
+vector_status vec_push(vector_t *vec, void *value) {
+	if (vec == NULL || vec->data == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	if (vec->size >= vec->capacity) {
-		if (vec_capacity_mul(vec, 2) == -1) {
-			DEBUG_PRINT("[Vector Error]: can't push new element to vector %p, returning\n", (void*)vec);
-			return -1;
-		}
+		if (vec_capacity_mul(vec, 2) != VEC_OK) { global_status = VEC_PUSH_ERROR; return VEC_PUSH_ERROR; }
 	}
-
-	//*(vec->data + vec->size++) = value; //Показываю наглядно что указатели и как тут всё для себя
 	memcpy((char*)vec->data+((vec->size++) * vec->element_size), value, vec->element_size);
-	//DEBUG_PRINT("[Vector]: Vector push sucessful\n");
-	return 0;
+
+	global_status = VEC_PUSH_OK;
+	return VEC_PUSH_OK;
 }
 
-int vec_pop(vector_t* vec, void *out) {
-	if (vec == NULL || vec->data == NULL || vec->size == 0 || out == NULL) { return -1; }
-
-	//*out = *(vec->data + (vec->size--) - 1);
+vector_status vec_pop(vector_t* vec, void *out) {
+	if (vec == NULL || vec->data == NULL || vec->size == 0 || out == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	memcpy(out, (char*)vec->data + (((vec->size--) - 1) * vec->element_size), vec->element_size);
-	return 0;
+
+	global_status = VEC_OK;
+	return VEC_OK;
 }
 
-int vec_get(vector_t* vec, int index, void* out) {
-	if (vec == NULL || vec->data == NULL || out == NULL || vec->size == 0 ) { return -1; }
-	if (index < 0 || index > vec->size - 1) { return -1; }
+vector_status vec_get(vector_t* vec, int index, void* out) {
+	if (vec == NULL || vec->data == NULL || out == NULL || vec->size == 0 ) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+	if (index < 0 || index > vec->size - 1) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	memcpy(out, (char*)vec->data + (index * vec->element_size), vec->element_size);
-	return 0;
+
+	global_status = VEC_OK;
+	return VEC_OK;
 }
 
-int vec_set(vector_t* vec, int index) {
-	if (vec == NULL) { 
-		return -1; 
-	}
+vector_status vec_set(vector_t* vec, void *index) {
+	if (vec == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
+
+	global_status = VEC_OK;
+	return VEC_OK; //Заглушка
 }
 
-void vec_print(vector_t* vec) {
-	if (vec == NULL || vec->data == NULL) {
-		DEBUG_PRINT("[Vector Error]: can't print vec data, vec is null\n");
-		return;
-	}
-
+vector_status vec_print(vector_t* vec) {
+	if (vec == NULL || vec->data == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	printf("Vector %p data:\nSize: %zu\nCapacity: %zu\n", (void*)vec, vec->size, vec->capacity);
-	
-	/*for (size_t i = 0; i < vec->size; i++) {
-		if (i % 10 == 0) { printf("\n"); }
-		printf("%d ", *(vec->data + i));
-	}*/
 
-	//printf("\n");
+	global_status = VEC_OK;
+	return VEC_OK;
+}
+
+void vec_print_status(void) {
+	switch (global_status) {
+	case(VEC_OK):
+		printf("[Vector Status]: VEC_OK\n");
+		break;
+	case(VEC_BAD_ALLOC):
+		printf("[Vector Status]: VEC_BAD_ALLOC\n");
+		break;
+	case(VEC_BAD_IN_PARAMS):
+		printf("[Vector Status]: VEC_BAD_IN_PARAMS\n");
+		break;
+	case(VEC_MATH_OVERFLOW):
+		printf("[Vector Status]: VEC_MATH_OVERFLOW\n");
+		break;
+	case(VEC_FREE_OK):
+		printf("[Vector Status]: VEC_FREE_OK\n");
+		break;
+	case(VEC_BAD_REALLOC):
+		printf("[Vector Status]: VEC_BAD_REALLOC\n");
+		break;
+	case(VEC_PUSH_ERROR):
+		printf("[Vector Status]: VEC_PUSH_ERROR\n");
+		break;
+	case(VEC_PUSH_OK):
+		printf("[Vector Status]: VEC_PUSH_OK\n");
+		break;
+	default:
+		printf("[Vector Status]: VEC_UNKNOWN\n");
+	}
 }
