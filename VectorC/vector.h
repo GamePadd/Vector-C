@@ -28,6 +28,9 @@ vector_status vec_destroy(vector_t* vec);
 vector_status vec_push(vector_t *vec, void *value);
 vector_status vec_pop(vector_t *vec, void *out);
 
+vector_status vec_push_index(vector_t* vec, size_t index, void* value);
+vector_status vec_pop_index(vector_t* vec, size_t index, void* out);
+
 vector_status vec_get(vector_t *vec, size_t index, void *out);
 vector_status vec_set(vector_t *vec, size_t index, void *data);
 
