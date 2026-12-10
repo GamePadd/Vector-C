@@ -25,8 +25,6 @@ int main(void) {
 	srand(time(NULL));
 	vector_t* vec = NULL;
 	vec_create(5, sizeof(test_t), &vec);
-	//printf("%d", global_status);
-	vec_print_status();
 
 	if (vec == NULL) { return -1; }
 
@@ -35,17 +33,15 @@ int main(void) {
 
 	for (size_t i = 0; i < 50; i++) {
 		vec_push(vec, &st);
-		vec_print_status();
 	}
 
-	vec_print(vec);
+	vec_debug_print(vec);
 
 	//pop test 
 	test_t xd;
 	vec_pop(vec, &xd);
 	printf("popped item: %d, %c\n\n", xd.num, xd.ch);
-	vec_print(vec);
-	vec_print_status();
+	vec_debug_print(vec);
 
 	//get test
 	vec_get(vec, 4, &xd);
@@ -64,6 +60,5 @@ int main(void) {
 	test_print_vec(vec);
 
 	vec_destroy(vec);
-	vec_print_status();
-	return global_status;
+	return 0;
 }
