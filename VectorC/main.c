@@ -11,6 +11,16 @@ typedef struct {
 	char ch;
 } test_t;
 
+void test_print_vec(vector_t* vec) {
+	printf("Vector %p data:\n", (void*)vec);
+
+	for (size_t i = 0; i < vec_get_size(vec); ++i) {
+		test_t element;
+		vec_get(vec, i, &element);
+		printf("#%zu: num: %d, ch: %c\n", i, element.num, element.ch);
+	}
+}
+
 int main(void) {
 	srand(time(NULL));
 	vector_t* vec = NULL;
@@ -50,6 +60,8 @@ int main(void) {
 
 	vec_get(vec, 6, &xd);
 	printf("get 6 item after set: %d, %c\n", xd.num, xd.ch);
+
+	test_print_vec(vec);
 
 	vec_destroy(vec);
 	vec_print_status();
