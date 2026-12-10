@@ -15,6 +15,7 @@ int main(void) {
 	srand(time(NULL));
 	vector_t* vec = NULL;
 	vec_create(5, sizeof(test_t), &vec);
+	//printf("%d", global_status);
 	vec_print_status();
 
 	if (vec == NULL) { return -1; }

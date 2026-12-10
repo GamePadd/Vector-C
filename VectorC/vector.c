@@ -5,6 +5,18 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef enum {
+	VEC_OK = 0,
+	VEC_BAD_ALLOC = 1,
+	VEC_BAD_IN_PARAMS = 2,
+	VEC_MATH_OVERFLOW = 3,
+	VEC_FREE_OK = 4,
+	VEC_BAD_REALLOC = 5,
+	VEC_PUSH_ERROR = 6,
+	VEC_PUSH_OK = 7,
+	VEC_SET_OK = 8
+} vector_status;
+
 vector_status global_status = VEC_OK;
 
 typedef struct vector_t {
