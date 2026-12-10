@@ -11,7 +11,7 @@ typedef struct {
 	char ch;
 } test_t;
 
-void test_print_vec(vector_t* vec) {
+void test_print_vec(vector_t *vec) {
 	printf("Vector %p data:\n", (void*)vec);
 
 	for (size_t i = 0; i < vec_get_size(vec); ++i) {
@@ -65,5 +65,5 @@ int main(void) {
 
 	vec_destroy(vec);
 	vec_print_status();
-	return 0;
+	return global_status;
 }
