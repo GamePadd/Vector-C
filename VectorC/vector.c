@@ -85,7 +85,7 @@ vector_status vec_pop(vector_t* vec, void *out) {
 	return VEC_OK;
 }
 
-vector_status vec_get(vector_t* vec, int index, void* out) {
+vector_status vec_get(vector_t* vec, size_t index, void* out) {
 	if (vec == NULL || vec->data == NULL || out == NULL || vec->size == 0 ) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	if (index < 0 || index > vec->size - 1) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	memcpy(out, (char*)vec->data + (index * vec->element_size), vec->element_size);
@@ -94,7 +94,7 @@ vector_status vec_get(vector_t* vec, int index, void* out) {
 	return VEC_OK;
 }
 
-vector_status vec_set(vector_t* vec, int index, void* data) {
+vector_status vec_set(vector_t* vec, size_t index, void* data) {
 	if (vec == NULL || vec->data == NULL) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	if (index < 0 || index > vec->size - 1) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 
