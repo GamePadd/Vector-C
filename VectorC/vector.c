@@ -26,6 +26,14 @@ typedef struct vector_t {
 	size_t element_size; //Size of 1 element
 } vector_t;
 
+//getters
+
+size_t vec_get_size(const vector_t* vec) { return vec->size; }
+size_t vec_get_capacity(const vector_t* vec) { return vec->capacity; }
+size_t vec_get_element_size(const vector_t* vec) { return vec->element_size; }
+
+//shit
+
 vector_status vec_create(size_t initial_capacity, size_t element_size, vector_t** vector_out) {
 	if (element_size == 0) { global_status = VEC_BAD_IN_PARAMS; return VEC_BAD_IN_PARAMS; }
 	if (initial_capacity == 0) { initial_capacity = 5; }

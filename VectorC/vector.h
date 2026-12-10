@@ -23,7 +23,11 @@ extern vector_status global_status;
 typedef struct vector_t vector_t;
 
 vector_status vec_create(size_t initial_capacity, size_t element_size, vector_t **vec);
-vector_status vec_destroy(vector_t* vec);
+vector_status vec_destroy(vector_t *vec);
+
+size_t vec_get_size(const vector_t *vec);
+size_t vec_get_capacity(const vector_t* vec);
+size_t vec_get_element_size(const vector_t* vec);
 
 vector_status vec_push(vector_t *vec, void *value);
 vector_status vec_pop(vector_t *vec, void *out);
